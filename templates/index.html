@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cribbage</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ── Scoreboard ───────────────────────────────────────── -->
+  <header id="scoreboard">
+    <div class="score-row">
+      <span class="score-label player-label">You</span>
+      <div class="progress-track">
+        <div id="player-bar" class="progress-fill player-fill"></div>
+      </div>
+      <span id="player-score-num" class="score-num">0</span>
+      <span class="score-denom">/121</span>
+    </div>
+    <div class="score-row">
+      <span class="score-label computer-label">Computer</span>
+      <div class="progress-track">
+        <div id="computer-bar" class="progress-fill computer-fill"></div>
+      </div>
+      <span id="computer-score-num" class="score-num">0</span>
+      <span class="score-denom">/121</span>
+    </div>
+  </header>
+
+  <!-- ── Phase banner ─────────────────────────────────────── -->
+  <div id="phase-banner">
+    <span id="phase-label">Cribbage</span>
+    <span id="round-label"></span>
+    <span id="dealer-label"></span>
+  </div>
+
+  <!-- ── Main layout ──────────────────────────────────────── -->
+  <main id="game-area">
+
+    <!-- Left: Card table -->
+    <section id="card-table">
+
+      <!-- Normal play view (hidden during counting) -->
+      <div id="play-view">
+
+        <!-- Computer's hand -->
+        <div class="hand-zone" id="computer-zone">
+          <div class="zone-label">Computer's Hand <span id="computer-card-count" class="count-badge"></span></div>
+          <div id="computer-hand" class="card-row"></div>
+        </div>
+
+        <!-- Middle row: starter + play pile + crib -->
+        <div id="middle-zone">
+          <div class="middle-item" id="starter-zone">
+            <div class="zone-label">Starter</div>
+            <div id="starter-card"></div>
+          </div>
+          <div class="middle-item" id="peg-zone">
+            <div class="zone-label">
+              Play Pile &nbsp; Count: <span id="count-display">0</span>
+            </div>
+            <div id="play-pile" class="card-row"></div>
+          </div>
+          <div class="middle-item" id="crib-zone">
+            <div class="zone-label">Crib (<span id="crib-owner-label">—</span>)</div>
+            <div id="crib-cards" class="card-row"></div>
+          </div>
+        </div>
+
+        <!-- Player's hand -->
+        <div class="hand-zone" id="player-zone">
+          <div class="zone-label">Your Hand <span id="player-hint" class="hint-text"></span></div>
+          <div id="player-hand" class="card-row"></div>
+        </div>
+
+      </div><!-- #play-view -->
+
+      <!-- Counting view (shown during round_over / game_over) -->
+      <div id="counting-view" style="display:none"></div>
+
+    </section>
+
+    <!-- Right: sidebar -->
+    <aside id="sidebar">
+
+      <!-- Action panel -->
+      <div id="action-panel">
+        <div id="action-hint" class="action-hint"></div>
+        <div id="action-buttons">
+          <button id="btn-new-game"   class="btn btn-primary">New Game</button>
+          <button id="btn-discard"    class="btn btn-primary" style="display:none">Discard Selected (0/2)</button>
+          <button id="btn-cut"        class="btn btn-secondary" style="display:none">Cut Deck</button>
+          <button id="btn-go"         class="btn btn-warning"   style="display:none">Say Go</button>
+          <button id="btn-next-round" class="btn btn-secondary" style="display:none">Next Round →</button>
+        </div>
+      </div>
+
+      <!-- Game log -->
+      <div id="log-panel">
+        <h3 class="sidebar-heading">Game Log</h3>
+        <ul id="log-list"></ul>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Start overlay -->
+  <div id="start-overlay">
+    <div id="start-card">
+      <h1>♠ Cribbage ♥</h1>
+      <p>Human vs Computer &nbsp;·&nbsp; First to 121 wins</p>
+      <ul class="rules-list">
+        <li>Deal 6 cards — discard 2 to the crib</li>
+        <li>Cut the deck to reveal the starter</li>
+        <li>Play cards alternately in pegging (target 31)</li>
+        <li>Score your hand: 15s=2, pairs=2, runs, flush</li>
+      </ul>
+      <button id="btn-start" class="btn btn-primary btn-large">Start Game</button>
+    </div>
+  </div>
+
+  <script src="/static/game.js"></script>
+</body>
+</html>

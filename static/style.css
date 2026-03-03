@@ -1,0 +1,583 @@
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #0f1f10;
+  --felt:        #1a3a1c;
+  --felt-light:  #23512b;
+  --card-face:   #faf7f0;
+  --card-hover:  #fffde7;
+  --card-select: #ffd54f;
+  --red:         #c62828;
+  --black-suit:  #1a1a1a;
+  --player-clr:  #43a047;
+  --computer-clr:#e53935;
+  --sidebar-bg:  #0b160c;
+  --text:        #dcedc8;
+  --text-dim:    #81c784;
+  --text-muted:  #4caf50;
+  --phase-bg:    #1b3a4b;
+  --btn-primary: #2e7d32;
+  --btn-hover:   #1b5e20;
+  --btn-warn:    #e65100;
+  --btn-warn-h:  #bf360c;
+  --btn-sec:     #37474f;
+  --btn-sec-h:   #263238;
+  --border:      #2e7d32;
+  --shadow:      rgba(0,0,0,0.6);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scoreboard ───────────────────────────────────────────── */
+#scoreboard {
+  background: #0b160c;
+  border-bottom: 2px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.score-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  width: 75px;
+  text-transform: uppercase;
+}
+.player-label   { color: var(--player-clr); }
+.computer-label { color: var(--computer-clr); }
+
+.progress-track {
+  width: 320px;
+  height: 14px;
+  background: #1c2b1c;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid #2a4a2a;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 7px;
+  transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.player-fill   { background: linear-gradient(90deg, #2e7d32, #66bb6a); }
+.computer-fill { background: linear-gradient(90deg, #b71c1c, #ef5350); }
+
+.score-num   { font-size: 16px; font-weight: 700; min-width: 30px; text-align: right; }
+.score-denom { font-size: 12px; color: var(--text-muted); }
+
+/* ── Phase banner ─────────────────────────────────────────── */
+#phase-banner {
+  background: var(--phase-bg);
+  border-bottom: 1px solid #1e4d6b;
+  padding: 6px 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 13px;
+}
+#phase-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #90caf9;
+}
+#round-label, #dealer-label { color: #b0bec5; }
+
+/* ── Main layout ──────────────────────────────────────────── */
+#game-area {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Card table ───────────────────────────────────────────── */
+#card-table {
+  flex: 1;
+  background: var(--felt);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.hand-zone {
+  background: rgba(0,0,0,0.15);
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+#middle-zone {
+  display: flex;
+  gap: 12px;
+}
+.middle-item {
+  flex: 1;
+  background: rgba(0,0,0,0.15);
+  border-radius: 10px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+  min-height: 130px;
+}
+.zone-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.count-badge {
+  background: var(--felt-light);
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.hint-text {
+  font-size: 11px;
+  color: #ffd54f;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  margin-left: 6px;
+}
+
+/* ── Card row ─────────────────────────────────────────────── */
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 112px;
+  align-items: flex-end;
+}
+
+/* ── Playing cards ────────────────────────────────────────── */
+.card {
+  width: 72px;
+  height: 100px;
+  background: var(--card-face);
+  border-radius: 8px;
+  border: 1px solid #bbb;
+  box-shadow: 2px 4px 10px var(--shadow);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 5px 6px;
+  flex-shrink: 0;
+}
+.card:hover:not(.unplayable):not(.hidden-card) {
+  transform: translateY(-8px);
+  box-shadow: 2px 12px 20px var(--shadow);
+}
+.card.selected {
+  border: 3px solid var(--card-select);
+  transform: translateY(-14px);
+  box-shadow: 0 0 0 3px rgba(255,213,79,0.4), 2px 14px 24px var(--shadow);
+}
+.card.unplayable {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.card.hidden-card {
+  background: repeating-linear-gradient(
+    135deg,
+    #1a6b2a 0px, #1a6b2a 4px,
+    #145420 4px, #145420 8px
+  );
+  border: 2px solid #0d3d17;
+  cursor: default;
+}
+.card.hidden-card:hover { transform: none; box-shadow: 2px 4px 10px var(--shadow); }
+
+.card.red  .card-rank,
+.card.red  .card-suit-center  { color: var(--red); }
+.card.black .card-rank,
+.card.black .card-suit-center { color: var(--black-suit); }
+
+.card-rank {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  font-family: 'Georgia', serif;
+}
+.card-rank.bottom {
+  align-self: flex-end;
+  transform: rotate(180deg);
+  font-size: 13px;
+}
+.card-suit-center {
+  font-size: 28px;
+  text-align: center;
+  line-height: 1;
+  align-self: center;
+}
+
+/* Single starter card display */
+#starter-card { min-height: 100px; display: flex; align-items: center; }
+#starter-card .card { cursor: default; }
+#starter-card .card:hover { transform: none; }
+
+/* ── Sidebar ──────────────────────────────────────────────── */
+#sidebar {
+  width: 320px;
+  min-width: 280px;
+  background: var(--sidebar-bg);
+  border-left: 2px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Action panel ─────────────────────────────────────────── */
+#action-panel {
+  padding: 16px;
+  border-bottom: 1px solid #1a3a1c;
+}
+.action-hint {
+  font-size: 13px;
+  color: #90caf9;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+#action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+.btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary   { background: var(--btn-primary);  color: #fff; }
+.btn-primary:hover { background: var(--btn-hover); }
+.btn-secondary { background: var(--btn-sec);      color: #cfd8dc; }
+.btn-secondary:hover { background: var(--btn-sec-h); }
+.btn-warning   { background: var(--btn-warn);     color: #fff; }
+.btn-warning:hover { background: var(--btn-warn-h); }
+.btn-large { font-size: 18px; padding: 14px 28px; }
+
+/* ── Counting results ─────────────────────────────────────── */
+#counting-panel {
+  padding: 12px 16px;
+  border-bottom: 1px solid #1a3a1c;
+  overflow-y: auto;
+  max-height: 260px;
+}
+.sidebar-heading {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+.count-section { margin-bottom: 10px; }
+.count-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+}
+.count-total {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff176;
+}
+.count-breakdown {
+  font-size: 12px;
+  color: #a5d6a7;
+  padding-left: 10px;
+  line-height: 1.6;
+}
+.count-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+.count-cards .card {
+  width: 44px;
+  height: 62px;
+  font-size: 9px;
+  cursor: default;
+  padding: 3px 4px;
+}
+.count-cards .card:hover { transform: none; }
+.count-cards .card-suit-center { font-size: 18px; }
+.count-cards .card-rank { font-size: 10px; }
+.count-cards .card-rank.bottom { font-size: 9px; }
+
+/* ── Game log ─────────────────────────────────────────────── */
+#log-panel {
+  flex: 1;
+  padding: 12px 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#log-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#log-list li {
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+#log-list li.score  { color: #a5d6a7; }
+#log-list li.action { color: #e0e0e0; }
+#log-list li.info   { color: #90caf9; }
+#log-list li.phase  { color: #fff176; font-weight: 600; margin-top: 4px; }
+#log-list li.winner { color: #ffd54f; font-weight: 700; font-size: 14px; }
+
+/* ── Start overlay ────────────────────────────────────────── */
+#start-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+#start-card {
+  background: #0f2210;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 40px 48px;
+  text-align: center;
+  max-width: 440px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+}
+#start-card h1 {
+  font-size: 36px;
+  color: #fff176;
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+#start-card p {
+  color: var(--text-dim);
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+.rules-list {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 28px;
+  color: #b9f6ca;
+  font-size: 14px;
+  line-height: 2;
+}
+.rules-list li::before {
+  content: "♦ ";
+  color: var(--red);
+}
+
+/* ── Count display in peg zone ─────────────────────────────── */
+#count-display {
+  font-weight: 700;
+  color: #fff176;
+  font-size: 14px;
+}
+
+/* ── Play / counting view toggle ─────────────────────────────── */
+#play-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+/* ── Counting view ──────────────────────────────────────────── */
+#counting-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.counting-hand-section {
+  background: rgba(0,0,0,0.18);
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+
+.counting-section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.counting-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+.counting-score {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff176;
+}
+
+.counting-cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.starter-sep {
+  font-size: 22px;
+  color: var(--text-muted);
+  align-self: center;
+  padding: 0 2px;
+}
+.card.starter-highlight {
+  border: 2px solid #ffd54f;
+  box-shadow: 0 0 10px rgba(255,213,79,0.5), 2px 4px 10px var(--shadow);
+}
+.card.starter-highlight:hover {
+  transform: none;
+}
+
+/* ── Combo list ─────────────────────────────────────────────── */
+.counting-combos {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.combo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.combo-row.no-score {
+  color: var(--text-muted);
+  font-style: italic;
+  border-bottom: none;
+}
+.combo-label {
+  color: #b0bec5;
+  min-width: 170px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.combo-cards-inline {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.mini-card {
+  display: inline-block;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--card-face);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Georgia', serif;
+  border: 1px solid #bbb;
+  line-height: 1.4;
+}
+.mini-card.red   { color: var(--red); }
+.mini-card.black { color: var(--black-suit); }
+
+/* ── Counting-panel styles (kept for any existing references) ─ */
+#counting-panel { display: none; }
+
+/* ── Computer card slide-in animation ──────────────────────── */
+@keyframes card-slide-in {
+  from { transform: translateY(-20px); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+.card-entering {
+  animation: card-slide-in 0.3s ease-out;
+}
+
+/* ── Interactive counting view ──────────────────────────────── */
+.counting-instruction {
+  font-size: 13px;
+  color: #90caf9;
+  margin-bottom: 12px;
+}
+
+.counting-btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.counting-score-tracker {
+  font-size: 14px;
+  color: #fff176;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+/* Selected state for counting card clicks */
+.card.counting-selected {
+  border: 3px solid var(--card-select);
+  transform: translateY(-12px);
+  box-shadow: 0 0 0 3px rgba(255,213,79,0.4), 2px 14px 24px var(--shadow);
+}
+.card.counting-selected:hover {
+  transform: translateY(-12px);
+}
+
+/* Claimed / missed combo indicators in summary */
+.combo-claimed {
+  color: #a5d6a7;
+}
+.combo-claimed::before {
+  content: "✓ ";
+}
+.combo-missed {
+  color: #ef9a9a;
+}
+.combo-missed::before {
+  content: "✗ ";
+}
